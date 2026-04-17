@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta type="author" value="Tomas + Claude Sonnet 4.6">
+  <title>Vesmír – Průvodce galaxií</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #030712;
+      --surface:   #0f172a;
+      --border:    #1e3a5f;
+      --accent:    #38bdf8;
+      --accent2:   #818cf8;
+      --gold:      #fbbf24;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --radius:    12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(3,7,18,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.25rem; font-weight: 900;
+      color: var(--accent);
+      letter-spacing: .1em;
+      text-decoration: none;
+    }
+    .logo span { color: var(--gold); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a {
+      color: var(--text); text-decoration: none;
+      font-size: .9rem; letter-spacing: .08em;
+      padding: .35rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color .25s, border-color .25s;
+    }
+    nav a:hover, nav a.active {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      height: 100vh;
+      background:
+        linear-gradient(to bottom, rgba(3,7,18,.5) 0%, rgba(3,7,18,.9) 100%),
+        url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1600&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 2rem;
+    }
+    .hero-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: .75rem; letter-spacing: .35em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp .8s .3s forwards;
+    }
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 6rem);
+      font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      opacity: 0; animation: fadeUp .8s .5s forwards;
+    }
+    .hero p {
+      margin-top: 1.5rem; max-width: 560px;
+      font-size: 1.1rem; font-weight: 300; color: #94a3b8; line-height: 1.7;
+      opacity: 0; animation: fadeUp .8s .7s forwards;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; margin-top: 2.5rem;
+      opacity: 0; animation: fadeUp .8s .9s forwards;
+    }
+    .btn {
+      display: inline-block; padding: .75rem 2rem;
+      border-radius: 50px; font-family: 'Exo 2', sans-serif;
+      font-size: .9rem; letter-spacing: .06em; font-weight: 600;
+      text-decoration: none; transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary {
+      background: var(--accent); color: var(--bg);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(56,189,248,.4);
+    }
+    .btn-secondary {
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent); color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      margin-bottom: .5rem;
+      color: var(--accent);
+    }
+    h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem; color: var(--gold);
+    }
+    .section-subtitle {
+      color: var(--muted); margin-bottom: 3rem; font-size: 1rem;
+    }
+
+    /* ── STATS ROW ── */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem; margin-bottom: 4rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem; text-align: center;
+      transition: border-color .25s, transform .25s;
+    }
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .stat-card .number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem; font-weight: 900; color: var(--accent);
+    }
+    .stat-card .label { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+
+    /* ── IMG EMBEDDED ── */
+    .feature-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+    }
+    @media(max-width:720px){ .feature-row{ grid-template-columns: 1fr; } }
+    .feature-img {
+      width: 100%; border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 40px rgba(56,189,248,.15);
+    }
+    .feature-text h2 { margin-bottom: 1rem; }
+    .feature-text p { color: #94a3b8; line-height: 1.8; margin-bottom: 1rem; }
+
+    /* ── ACCORDION ── */
+    .accordion { display: flex; flex-direction: column; gap: .75rem; }
+    .acc-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .acc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 1.5rem; cursor: pointer;
+      font-weight: 600; font-size: .95rem;
+      transition: background .2s;
+    }
+    .acc-header:hover { background: rgba(56,189,248,.06); }
+    .acc-icon {
+      font-size: 1.4rem; color: var(--accent);
+      transition: transform .3s;
+    }
+    .acc-item.open .acc-icon { transform: rotate(45deg); }
+    .acc-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .35s ease, padding .35s;
+      color: #94a3b8; line-height: 1.75;
+      padding: 0 1.5rem;
+    }
+    .acc-item.open .acc-body {
+      max-height: 300px;
+      padding: .25rem 1.5rem 1.25rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 2.5rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="logo">VES<span>MÍR</span></a>
+  <ul>
+    <li><a href="index.html" class="active">Úvod</a></li>
+    <li><a href="planety.html">Planety</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="fakta.html">Zajímavosti</a></li>
+  </ul>
+</nav>
+
+<!-- HERO – pozadí jako CSS background -->
+<div class="hero">
+  <p class="hero-tag">✦ Průvodce vesmírem ✦</p>
+  <h1>Za hranice<br>obzoru</h1>
+  <p>Prozkoumej nekonečný vesmír – od planet naší sluneční soustavy po vzdálené galaxie.</p>
+  <div class="hero-btns">
+    <a href="planety.html" class="btn btn-primary">Planety →</a>
+    <a href="galerie.html" class="btn btn-secondary">Galerie</a>
+  </div>
+</div>
+
+<!-- STATISTIKY -->
+<section>
+  <h2>Vesmír v číslech</h2>
+  <p class="section-subtitle">Fakta, která ti vyrazí dech</p>
+  <div class="stats">
+    <div class="stat-card"><div class="number">93 mld.</div><div class="label">světelných let – průměr pozorovatelného vesmíru</div></div>
+    <div class="stat-card"><div class="number">2 bil.</div><div class="label">galaxií v pozorovatelném vesmíru</div></div>
+    <div class="stat-card"><div class="number">8</div><div class="label">planet naší sluneční soustavy</div></div>
+    <div class="stat-card"><div class="number">4,2</div><div class="label">světelných let ke hvězdě Proxima Centauri</div></div>
+  </div>
+
+  <!-- VLOŽENÝ OBRÁZEK pomocí <img> -->
+  <div class="feature-row">
+    <img
+      src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=800&q=80"
+      alt="Mlhovina v hlubokém vesmíru"
+      class="feature-img"
+    >
+    <div class="feature-text">
+      <h2>Co je to vesmír?</h2>
+      <p>
+        Vesmír je vše, co existuje – hmota, energie, prostor a čas. Vznikl přibližně
+        před 13,8 miliardami let při takzvaném Velkém třesku (Big Bang).
+      </p>
+      <p>
+        Od té doby se neustále rozpíná a chladne. Obsahuje stovky miliard galaxií,
+        přičemž každá z nich má miliardy hvězd.
+      </p>
+      <a href="fakta.html" class="btn btn-secondary" style="margin-top:.5rem;">Více zajímavostí →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ACCORDION – aktivní element -->
+<section>
+  <h2>Časté otázky</h2>
+  <p class="section-subtitle">Odpovědi na nejzajímavější záhady vesmíru</p>
+  <div class="accordion" id="acc">
+
+    <div class="acc-item">
+      <div class="acc-header">
+        <h3>Existuje jiný život ve vesmíru?</h3>
+        <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        S přihlédnutím k obrovskému počtu hvězd a planet je statisticky velmi
+        pravděpodobné, že někde ve vesmíru jiný život existuje. Dosud jsme ho
+        ale neobjevili. NASA a ESA hledají stopy v atmosférách exoplanet.
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header">
+        <h3>Co je to černá díra?</h3>
+        <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        Černá díra je oblast vesmíru, kde je gravitace tak silná, že z ní nemůže
+        uniknout ani světlo. Vznikají po explozi masivních hvězd (supernova).
+        Hranici, za níž není úniku, nazýváme horizont událostí.
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header">
+        <h3>Jak rychle se vesmír rozpíná?</h3>
+        <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        Vesmír se rozpíná rychlostí přibližně 67–73 km/s na megaparsek (Hubbleova
+        konstanta). Vzdálené galaxie se od nás vzdalují rychleji než světlo –
+        to není porušení fyzikálních zákonů, protože se rozpíná samotný prostor.
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header">
+        <h3>Co je tmavá hmota a tmavá energie?</h3>
+        <span class="acc-icon">+</span>
+      </div>
+      <div class="acc-body">
+        Tmavá hmota tvoří asi 27 % obsahu vesmíru – nelze ji přímo pozorovat,
+        ale projevuje se gravitačně. Tmavá energie (68 %) pohání zrychlující se
+        rozpínání vesmíru. Zbylých 5 % je vše, co vidíme.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Vesmír – Průvodce galaxií &nbsp;|&nbsp;
+    <a href="index.html">Úvod</a> ·
+    <a href="planety.html">Planety</a> ·
+    <a href="galerie.html">Galerie</a> ·
+    <a href="fakta.html">Zajímavosti</a>
+  </p>
+</footer>
+
+<script>
+  // Accordion
+  document.querySelectorAll('.acc-header').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>

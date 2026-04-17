@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta type="author" value="Tomas + Claude Sonnet 4.6">
+  <title>Galerie – Vesmír</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #030712;
+      --surface: #0f172a;
+      --border:  #1e3a5f;
+      --accent:  #38bdf8;
+      --accent2: #818cf8;
+      --gold:    #fbbf24;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --radius:  12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Exo 2', sans-serif; background: var(--bg); color: var(--text); }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(3,7,18,.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 900; color: var(--accent); letter-spacing: .1em; text-decoration: none; }
+    .logo span { color: var(--gold); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a { color: var(--text); text-decoration: none; font-size: .9rem; letter-spacing: .08em; padding: .35rem 0; border-bottom: 2px solid transparent; transition: color .25s, border-color .25s; }
+    nav a:hover, nav a.active { color: var(--accent); border-color: var(--accent); }
+
+    .page-hero {
+      height: 55vh; min-height: 320px;
+      background:
+        linear-gradient(to bottom, rgba(3,7,18,.35) 0%, rgba(3,7,18,.97) 100%),
+        url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1600&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 3rem; text-align: center;
+    }
+    .page-hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 5vw, 4rem); font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .page-hero p { color: #94a3b8; margin-top: .75rem; font-size: 1rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: .5rem;
+      padding: 1.25rem 2.5rem; font-size: .85rem; color: var(--muted);
+    }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+    h2 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.3rem, 2.5vw, 2rem); color: var(--accent); margin-bottom: .5rem; }
+    .section-subtitle { color: var(--muted); margin-bottom: 2.5rem; }
+
+    /* FILTER TABS */
+    .filters {
+      display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .filter-btn {
+      padding: .4rem 1.2rem; border-radius: 50px; cursor: pointer;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-family: 'Exo 2', sans-serif; font-size: .85rem;
+      transition: all .2s;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
+    /* MASONRY-STYLE GALLERY */
+    .gallery {
+      columns: 3; column-gap: 1rem;
+    }
+    @media(max-width:900px){ .gallery{ columns: 2; } }
+    @media(max-width:500px){ .gallery{ columns: 1; } }
+
+    .gallery-item {
+      break-inside: avoid; margin-bottom: 1rem;
+      position: relative; overflow: hidden;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color .3s;
+    }
+    .gallery-item:hover { border-color: var(--accent); }
+    .gallery-item img {
+      width: 100%; display: block;
+      transition: transform .4s, filter .4s;
+    }
+    .gallery-item:hover img { transform: scale(1.05); filter: brightness(1.15); }
+    .gallery-item .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(3,7,18,.85) 0%, transparent 55%);
+      opacity: 0; transition: opacity .3s;
+      display: flex; align-items: flex-end; padding: 1rem;
+    }
+    .gallery-item:hover .overlay { opacity: 1; }
+    .overlay-text { font-family: 'Orbitron', sans-serif; font-size: .8rem; color: var(--accent); }
+
+    .gallery-item[data-cat="galaxie"] { display: block; }
+    .gallery-item.hidden { display: none; }
+
+    /* LIGHTBOX */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(3,7,18,.95); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw; max-height: 85vh;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: 0 0 60px rgba(56,189,248,.25);
+    }
+    .lb-close {
+      position: absolute; top: 1.5rem; right: 2rem;
+      font-size: 2rem; color: var(--text); cursor: pointer;
+      background: none; border: none; line-height: 1;
+    }
+    .lb-caption {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      font-family: 'Orbitron', sans-serif; font-size: .85rem;
+      color: var(--accent); letter-spacing: .1em;
+    }
+
+    .back-row { display: flex; justify-content: center; margin-top: 3rem; }
+    .btn {
+      display: inline-block; padding: .75rem 2rem; border-radius: 50px;
+      font-family: 'Exo 2', sans-serif; font-size: .9rem; letter-spacing: .06em;
+      font-weight: 600; text-decoration: none; transition: transform .2s, box-shadow .2s;
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    footer { text-align: center; padding: 2.5rem 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">VES<span>MÍR</span></a>
+  <ul>
+    <li><a href="index.html">Úvod</a></li>
+    <li><a href="planety.html">Planety</a></li>
+    <li><a href="galerie.html" class="active">Galerie</a></li>
+    <li><a href="fakta.html">Zajímavosti</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <h1>Vesmírná galerie</h1>
+  <p>Úžasné snímky z dalekohledů i kosmických sond</p>
+</div>
+
+<div class="breadcrumb">
+  <a href="index.html">← Zpět na úvod</a>
+  <span>/</span>
+  <span>Galerie</span>
+</div>
+
+<main>
+  <h2>Fotografie z vesmíru</h2>
+  <p class="section-subtitle">Klikni na obrázek pro zobrazení v plné velikosti</p>
+
+  <!-- FILTER -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Vše</button>
+    <button class="filter-btn" data-filter="planety">Planety</button>
+    <button class="filter-btn" data-filter="galaxie">Galaxie</button>
+    <button class="filter-btn" data-filter="mlhoviny">Mlhoviny</button>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="gallery" id="gallery">
+
+    <div class="gallery-item" data-cat="planety" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=800&q=80" alt="Planeta" data-title="Saturn – prstence">
+      <div class="overlay"><span class="overlay-text">Saturn</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="galaxie" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800&q=80" alt="Galaxie" data-title="Mléčná dráha">
+      <div class="overlay"><span class="overlay-text">Mléčná dráha</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="mlhoviny" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=800&q=80" alt="Mlhovina" data-title="Mlhovina">
+      <div class="overlay"><span class="overlay-text">Mlhovina</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="planety" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?w=800&q=80" alt="Mars" data-title="Povrch Marsu">
+      <div class="overlay"><span class="overlay-text">Mars</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="galaxie" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=800&q=80" alt="Hvězdné pole" data-title="Hvězdné pole">
+      <div class="overlay"><span class="overlay-text">Hvězdné pole</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="mlhoviny" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1564053489984-317bbd824340?w=800&q=80" alt="Mlhovina 2" data-title="Pilíře stvoření">
+      <div class="overlay"><span class="overlay-text">Pilíře stvoření</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="planety" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80" alt="Vesmír" data-title="Vzdálená planeta">
+      <div class="overlay"><span class="overlay-text">Vzdálená planeta</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="galaxie" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=800&q=80" alt="Vesmír hluboký" data-title="Hluboký vesmír">
+      <div class="overlay"><span class="overlay-text">Hluboký vesmír</span></div>
+    </div>
+
+    <div class="gallery-item" data-cat="mlhoviny" onclick="openLb(this)">
+      <img src="https://images.unsplash.com/photo-1608178398319-48f814d0750c?w=800&q=80" alt="Mlhovina 3" data-title="Barevná mlhovina">
+      <div class="overlay"><span class="overlay-text">Barevná mlhovina</span></div>
+    </div>
+
+  </div>
+
+  <div class="back-row">
+    <a href="index.html" class="btn">← Zpět na hlavní stránku</a>
+  </div>
+</main>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lb">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-caption" id="lb-cap"></div>
+</div>
+
+<footer>
+  <p>© 2026 Vesmír – Průvodce galaxií &nbsp;|&nbsp;
+    <a href="index.html">Úvod</a> · <a href="planety.html">Planety</a> · <a href="galerie.html">Galerie</a> · <a href="fakta.html">Zajímavosti</a>
+  </p>
+</footer>
+
+<script>
+  // Filter
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.gallery-item').forEach(item => {
+        item.classList.toggle('hidden', f !== 'all' && item.dataset.cat !== f);
+      });
+    });
+  });
+
+  // Lightbox
+  function openLb(el) {
+    const img = el.querySelector('img');
+    document.getElementById('lb-img').src = img.src;
+    document.getElementById('lb-cap').textContent = img.dataset.title || img.alt;
+    document.getElementById('lb').classList.add('open');
+  }
+  function closeLb() { document.getElementById('lb').classList.remove('open'); }
+  document.getElementById('lb').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeLb();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+</script>
+</body>
+</html>

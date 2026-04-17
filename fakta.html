@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta type="author" value="Tomas + Claude Sonnet 4.6">
+  <title>Zajímavosti – Vesmír</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #030712;
+      --surface: #0f172a;
+      --border:  #1e3a5f;
+      --accent:  #38bdf8;
+      --accent2: #818cf8;
+      --gold:    #fbbf24;
+      --green:   #34d399;
+      --red:     #f87171;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --radius:  12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Exo 2', sans-serif; background: var(--bg); color: var(--text); }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(3,7,18,.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 900; color: var(--accent); letter-spacing: .1em; text-decoration: none; }
+    .logo span { color: var(--gold); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a { color: var(--text); text-decoration: none; font-size: .9rem; letter-spacing: .08em; padding: .35rem 0; border-bottom: 2px solid transparent; transition: color .25s, border-color .25s; }
+    nav a:hover, nav a.active { color: var(--accent); border-color: var(--accent); }
+
+    .page-hero {
+      height: 55vh; min-height: 320px;
+      background:
+        linear-gradient(to bottom, rgba(3,7,18,.4) 0%, rgba(3,7,18,.97) 100%),
+        url('https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1600&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 3rem; text-align: center;
+    }
+    .page-hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 5vw, 4rem); font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .page-hero p { color: #94a3b8; margin-top: .75rem; font-size: 1rem; }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: .5rem;
+      padding: 1.25rem 2.5rem; font-size: .85rem; color: var(--muted);
+    }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+    h2 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.3rem, 2.5vw, 2rem); color: var(--accent); margin-bottom: .5rem; }
+    h3 { font-family: 'Orbitron', sans-serif; font-size: 1rem; margin-bottom: .6rem; }
+    .section-subtitle { color: var(--muted); margin-bottom: 2.5rem; }
+
+    /* FACT CARDS - big numbers */
+    .big-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem; margin-bottom: 4rem;
+    }
+    .big-fact {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem; text-align: center;
+      transition: transform .3s, border-color .3s;
+    }
+    .big-fact:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .big-fact .emoji { font-size: 2.5rem; margin-bottom: .75rem; }
+    .big-fact .fact-num {
+      font-family: 'Orbitron', sans-serif; font-size: 1.5rem;
+      font-weight: 900; color: var(--gold);
+    }
+    .big-fact .fact-desc { font-size: .85rem; color: #94a3b8; margin-top: .4rem; line-height: 1.5; }
+
+    /* TIMELINE */
+    .timeline { position: relative; padding-left: 2rem; margin-bottom: 4rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    }
+    .tl-item {
+      position: relative; margin-bottom: 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      transition: border-color .25s;
+    }
+    .tl-item:hover { border-color: var(--accent2); }
+    .tl-item::before {
+      content: ''; position: absolute; left: -2.5rem; top: 1.5rem;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--bg);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .tl-year {
+      font-family: 'Orbitron', sans-serif; font-size: .8rem;
+      color: var(--accent); letter-spacing: .1em; margin-bottom: .35rem;
+    }
+    .tl-item h3 { color: var(--gold); }
+    .tl-item p { color: #94a3b8; font-size: .9rem; line-height: 1.6; margin-top: .4rem; }
+
+    /* IMAGE + text row */
+    .feature-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-bottom: 4rem;
+    }
+    @media(max-width:720px){ .feature-row{ grid-template-columns: 1fr; } }
+    .feature-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+    .feature-text h2 { margin-bottom: 1rem; }
+    .feature-text p { color: #94a3b8; line-height: 1.8; margin-bottom: 1rem; }
+
+    /* QUIZ */
+    .quiz-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem; margin-bottom: 1.25rem;
+    }
+    .quiz-q { font-weight: 600; margin-bottom: 1.25rem; font-size: 1rem; }
+    .quiz-opts { display: flex; flex-direction: column; gap: .6rem; }
+    .quiz-opt {
+      padding: .65rem 1rem; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      font-family: 'Exo 2', sans-serif; font-size: .9rem; text-align: left;
+      transition: all .2s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .quiz-opt.correct { border-color: var(--green); background: rgba(52,211,153,.1); color: var(--green); }
+    .quiz-opt.wrong   { border-color: var(--red);   background: rgba(248,113,113,.1);   color: var(--red); }
+    .quiz-result { margin-top: .75rem; font-size: .9rem; color: var(--muted); }
+
+    .back-row { display: flex; justify-content: center; gap: 1rem; margin-top: 3rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: .75rem 2rem; border-radius: 50px;
+      font-family: 'Exo 2', sans-serif; font-size: .9rem; letter-spacing: .06em;
+      font-weight: 600; text-decoration: none; transition: transform .2s, box-shadow .2s;
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    footer { text-align: center; padding: 2.5rem 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">VES<span>MÍR</span></a>
+  <ul>
+    <li><a href="index.html">Úvod</a></li>
+    <li><a href="planety.html">Planety</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="fakta.html" class="active">Zajímavosti</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <h1>Vesmírné zajímavosti</h1>
+  <p>Fakta, která tě překvapí, a kvíz, který tě prověří</p>
+</div>
+
+<div class="breadcrumb">
+  <a href="index.html">← Zpět na úvod</a>
+  <span>/</span>
+  <span>Zajímavosti</span>
+</div>
+
+<main>
+  <!-- BIG FACTS -->
+  <h2>Úžasná fakta</h2>
+  <p class="section-subtitle">Čísla, která hýbou vesmírem</p>
+  <div class="big-facts">
+    <div class="big-fact">
+      <div class="emoji">🌞</div>
+      <div class="fact-num">1 300 000</div>
+      <div class="fact-desc">Koulí Země by se vešlo do Slunce</div>
+    </div>
+    <div class="big-fact">
+      <div class="emoji">⚡</div>
+      <div class="fact-num">299 792</div>
+      <div class="fact-desc">km/s – rychlost světla ve vakuu</div>
+    </div>
+    <div class="big-fact">
+      <div class="emoji">🌡️</div>
+      <div class="fact-num">−273,15 °C</div>
+      <div class="fact-desc">absolutní nula – nejnižší možná teplota</div>
+    </div>
+    <div class="big-fact">
+      <div class="emoji">🌀</div>
+      <div class="fact-num">220 km/s</div>
+      <div class="fact-desc">rychlost, jíž se Slunce pohybuje kolem středu galaxie</div>
+    </div>
+    <div class="big-fact">
+      <div class="emoji">🔭</div>
+      <div class="fact-num">13,8 mld.</div>
+      <div class="fact-desc">let – stáří vesmíru</div>
+    </div>
+    <div class="big-fact">
+      <div class="emoji">🚀</div>
+      <div class="fact-num">40 075 km</div>
+      <div class="fact-desc">obvod Země – a přesto je v kosmickém měřítku nepatrná</div>
+    </div>
+  </div>
+
+  <!-- OBRÁZEK pomocí <img> -->
+  <div class="feature-row">
+    <div class="feature-text">
+      <h2>Teleskop Jamese Webba</h2>
+      <p>
+        JWST (James Webb Space Telescope) je dosud nejvýkonnější kosmický dalekohled.
+        Byl vypuštěn 25. prosince 2021 a začal vědecký provoz v roce 2022.
+      </p>
+      <p>
+        Díky infračervené kameře může pozorovat galaxie vzdálené přes 13 miliard světelných let
+        a zkoumat atmosféry exoplanet. Pracuje v bodě L2 vzdáleném 1,5 mil. km od Země.
+      </p>
+    </div>
+    <img
+      class="feature-img"
+      src="https://images.unsplash.com/photo-1608178398319-48f814d0750c?w=800&q=80"
+      alt="Snímek z hlubokého vesmíru podobný záběrům teleskopu JWST"
+    >
+  </div>
+
+  <!-- TIMELINE -->
+  <h2>Milníky průzkumu vesmíru</h2>
+  <p class="section-subtitle">Od Sputniku po Mars</p>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-year">1957</div>
+      <h3>Sputnik 1 – první satelit</h3>
+      <p>Sovětský svaz vypustil první umělou družici Země. Éra kosmonautiky začala.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1961</div>
+      <h3>Jurij Gagarin – první člověk ve vesmíru</h3>
+      <p>Sovětský kosmonaut obletěl Zemi za 108 minut na palubě Vostoku 1.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1969</div>
+      <h3>Apollo 11 – člověk na Měsíci</h3>
+      <p>Neil Armstrong a Buzz Aldrin přistáli v Moři klidu. "Malý krok pro člověka..."</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1990</div>
+      <h3>Hubbleův kosmický dalekohled</h3>
+      <p>NASA vypustila Hubble – nejslavnější vesmírný teleskop přinesl revoluční snímky.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2021</div>
+      <h3>Teleskop Jamese Webba</h3>
+      <p>Nejpokročilejší teleskop dosud – vidí galaxie staré přes 13 miliard let.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <h2>Vesmírný kvíz</h2>
+  <p class="section-subtitle">Otestuj své znalosti – vyber správnou odpověď</p>
+
+  <div class="quiz-card">
+    <div class="quiz-q">🪐 Která planeta má nejvíce měsíců?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-correct="false">Jupiter</button>
+      <button class="quiz-opt" data-correct="true">Saturn</button>
+      <button class="quiz-opt" data-correct="false">Neptun</button>
+      <button class="quiz-opt" data-correct="false">Uran</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">⭐ Jak se jmenuje nejbližší hvězda k naší sluneční soustavě?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-correct="false">Sirius</button>
+      <button class="quiz-opt" data-correct="false">Betelgeuse</button>
+      <button class="quiz-opt" data-correct="true">Proxima Centauri</button>
+      <button class="quiz-opt" data-correct="false">Vega</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">🌡️ Která planeta má nejvyšší povrchovou teplotu?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-correct="false">Merkur</button>
+      <button class="quiz-opt" data-correct="true">Venuše</button>
+      <button class="quiz-opt" data-correct="false">Jupiter</button>
+      <button class="quiz-opt" data-correct="false">Mars</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="back-row">
+    <a href="index.html" class="btn">← Hlavní stránka</a>
+    <a href="planety.html" class="btn">Planety →</a>
+    <a href="galerie.html" class="btn">Galerie →</a>
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 Vesmír – Průvodce galaxií &nbsp;|&nbsp;
+    <a href="index.html">Úvod</a> · <a href="planety.html">Planety</a> · <a href="galerie.html">Galerie</a> · <a href="fakta.html">Zajímavosti</a>
+  </p>
+</footer>
+
+<script>
+  document.querySelectorAll('.quiz-card').forEach(card => {
+    const opts = card.querySelectorAll('.quiz-opt');
+    const result = card.querySelector('.quiz-result');
+    opts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (card.dataset.answered) return;
+        card.dataset.answered = '1';
+        const correct = btn.dataset.correct === 'true';
+        btn.classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) {
+          opts.forEach(b => { if (b.dataset.correct === 'true') b.classList.add('correct'); });
+        }
+        opts.forEach(b => b.disabled = true);
+        result.textContent = correct ? '✅ Správně!' : '❌ Bohužel špatně. Správná odpověď je zvýrazněna zeleně.';
+        result.style.color = correct ? 'var(--green)' : 'var(--red)';
+      });
+    });
+  });
+</script>
+</body>
+</html>

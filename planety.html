@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta type="author" value="Tomas + Claude Sonnet 4.6">
+  <title>Planety – Vesmír</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #030712;
+      --surface: #0f172a;
+      --border:  #1e3a5f;
+      --accent:  #38bdf8;
+      --accent2: #818cf8;
+      --gold:    #fbbf24;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --radius:  12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Exo 2', sans-serif; background: var(--bg); color: var(--text); }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(3,7,18,.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 900;
+      color: var(--accent); letter-spacing: .1em; text-decoration: none;
+    }
+    .logo span { color: var(--gold); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a {
+      color: var(--text); text-decoration: none; font-size: .9rem;
+      letter-spacing: .08em; padding: .35rem 0;
+      border-bottom: 2px solid transparent; transition: color .25s, border-color .25s;
+    }
+    nav a:hover, nav a.active { color: var(--accent); border-color: var(--accent); }
+
+    /* PAGE HERO */
+    .page-hero {
+      height: 55vh; min-height: 320px;
+      background:
+        linear-gradient(to bottom, rgba(3,7,18,.4) 0%, rgba(3,7,18,.95) 100%),
+        url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 3rem; text-align: center;
+    }
+    .page-hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 5vw, 4rem); font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .page-hero p { color: #94a3b8; margin-top: .75rem; font-size: 1rem; }
+
+    /* BREADCRUMB */
+    .breadcrumb {
+      display: flex; align-items: center; gap: .5rem;
+      padding: 1.25rem 2.5rem; font-size: .85rem; color: var(--muted);
+    }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* CARDS GRID */
+    main { max-width: 1200px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.3rem, 2.5vw, 2rem); color: var(--accent); margin-bottom: .5rem;
+    }
+    .section-subtitle { color: var(--muted); margin-bottom: 2.5rem; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 40px rgba(56,189,248,.18);
+    }
+    .card-img {
+      width: 100%; height: 180px; object-fit: cover;
+      display: block;
+    }
+    .card-body { padding: 1.25rem; }
+    .card-body h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem; color: var(--gold); margin-bottom: .6rem;
+    }
+    .card-body p { font-size: .88rem; color: #94a3b8; line-height: 1.7; }
+    .card-tag {
+      display: inline-block; margin-top: .85rem;
+      background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.3);
+      color: var(--accent); font-size: .75rem; padding: .2rem .65rem;
+      border-radius: 50px; letter-spacing: .05em;
+    }
+
+    /* BACK BTN */
+    .back-row { display: flex; justify-content: center; margin-top: 3rem; }
+    .btn {
+      display: inline-block; padding: .75rem 2rem; border-radius: 50px;
+      font-family: 'Exo 2', sans-serif; font-size: .9rem; letter-spacing: .06em;
+      font-weight: 600; text-decoration: none; transition: transform .2s, box-shadow .2s;
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    footer {
+      text-align: center; padding: 2.5rem 1rem;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">VES<span>MÍR</span></a>
+  <ul>
+    <li><a href="index.html">Úvod</a></li>
+    <li><a href="planety.html" class="active">Planety</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="fakta.html">Zajímavosti</a></li>
+  </ul>
+</nav>
+
+<!-- HERO s pozadím -->
+<div class="page-hero">
+  <h1>Planety sluneční soustavy</h1>
+  <p>Osm světů – každý jedinečný a fascinující</p>
+</div>
+
+<!-- BREADCRUMB / odkaz zpět -->
+<div class="breadcrumb">
+  <a href="index.html">← Zpět na úvod</a>
+  <span>/</span>
+  <span>Planety</span>
+</div>
+
+<main>
+  <h2>Přehled planet</h2>
+  <p class="section-subtitle">Klikni na kartu a zjisti více o každé planetě naší soustavy</p>
+
+  <div class="cards">
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=600&q=80" alt="Merkur">
+      <div class="card-body">
+        <h3>Merkur</h3>
+        <p>Nejmenší planeta sluneční soustavy a zároveň nejbližší ke Slunci. Povrch pokrývají krátery podobné Měsíci.</p>
+        <span class="card-tag">Terestrická planeta</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1614313913007-2b4ae8ce32d6?w=600&q=80" alt="Venuše">
+      <div class="card-body">
+        <h3>Venuše</h3>
+        <p>Nejžhavější planeta – průměrná teplota 465 °C. Hustá atmosféra z CO₂ způsobuje extrémní skleníkový efekt.</p>
+        <span class="card-tag">Terestrická planeta</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=600&q=80" alt="Země">
+      <div class="card-body">
+        <h3>Země</h3>
+        <p>Jediná planeta se známým životem. Tektonické desky, kapalná voda a atmosféra ji odlišují od ostatních.</p>
+        <span class="card-tag">Náš domov</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1573164713988-8665fc963095?w=600&q=80" alt="Mars">
+      <div class="card-body">
+        <h3>Mars</h3>
+        <p>Rudá planeta – pojmenovaná podle barvy oxidovaného železa. Hora Olympus Mons je nejvyšší sopka ve sluneční soustavě (27 km).</p>
+        <span class="card-tag">Terestrická planeta</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1614728263952-84ea256f9d1d?w=600&q=80" alt="Jupiter">
+      <div class="card-body">
+        <h3>Jupiter</h3>
+        <p>Největší planeta sluneční soustavy. Velká rudá skvrna je bouře, která trvá více než 350 let. Má 95 měsíců.</p>
+        <span class="card-tag">Plynný obr</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1614729939124-032d1e6c9945?w=600&q=80" alt="Saturn">
+      <div class="card-body">
+        <h3>Saturn</h3>
+        <p>Planeta s nejkrásnějšími prstenci tvořenými ledem a prachem. Hustota Saturnu je menší než hustota vody.</p>
+        <span class="card-tag">Plynný obr</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1614313913007-2b4ae8ce32d6?w=600&q=80" alt="Uran">
+      <div class="card-body">
+        <h3>Uran</h3>
+        <p>Rotuje na boku – jeho osa sklonu je 98°. Nejchladnější planeta soustavy (−224 °C). Modrá barva pochází z metanu.</p>
+        <span class="card-tag">Ledový obr</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&q=80" alt="Neptun">
+      <div class="card-body">
+        <h3>Neptun</h3>
+        <p>Nejdál od Slunce. Nejsilnější větry v soustavě – až 2 100 km/h. Byl objeven matematickými výpočty ještě před pozorováním.</p>
+        <span class="card-tag">Ledový obr</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="back-row">
+    <a href="index.html" class="btn">← Zpět na hlavní stránku</a>
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 Vesmír – Průvodce galaxií &nbsp;|&nbsp;
+    <a href="index.html">Úvod</a> ·
+    <a href="planety.html">Planety</a> ·
+    <a href="galerie.html">Galerie</a> ·
+    <a href="fakta.html">Zajímavosti</a>
+  </p>
+</footer>
+
+</body>
+</html>
